@@ -1,0 +1,28 @@
+{
+ "name": "Ekstrak ZIP Appora",
+ "on": {
+  "workflow_dispatch": {}
+ },
+ "permissions": {
+  "contents": "write",
+  "actions": "write"
+ },
+ "jobs": {
+  "unpack": {
+   "runs-on": "ubuntu-latest",
+   "steps": [
+    {
+     "uses": "actions/checkout@v4"
+    },
+    {
+     "name": "Ekstrak dan terbitkan",
+     "env": {
+      "GH_TOKEN": "${{ github.token }}"
+     },
+     "run": "ZIP=$(ls appora*.zip 2>/dev/null | head -n1); test -n \"$ZIP\" || { echo \"File ZIP appora tidak ada di root repo\"; exit 1; }; unzip -oq \"$ZIP\" -x 'appora/.github/*' && cp -r appora/. . && rm -rf appora \"$ZIP\" && git config user.name github-actions && git config user.email actions@users.noreply.github.com && git add -A && git commit -m 'Ekstrak Appora' && git push && gh workflow run deploy.yml --ref main --repo ${{ github.repository }}"
+    }
+   ]
+  }
+ }
+}
+
