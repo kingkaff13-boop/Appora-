@@ -1,1 +1,93 @@
+{
+ "name": "Pindai dan terbitkan Appora",
+ "on": {
+  "push": {
+   "branches": [
+    "main"
+   ]
+  },
+  "pull_request": {},
+  "workflow_dispatch": {},
+  "schedule": [
+   {
+    "cron": "0 3 * * 1"
+   }
+  ]
+ },
+ "permissions": {
+  "contents": "write",
+  "pull-requests": "write",
+  "actions": "write",
+  "pages": "write",
+  "id-token": "write"
+ },
+ "concurrency": {
+  "group": "pages-${{ github.event_name }}-${{ github.ref }}",
+  "cancel-in-progress": false
+ },
+ "jobs": {
+  "build": {
+   "runs-on": "ubuntu-latest",
+   "steps": [
+    {
+     "uses": "actions/checkout@v4"
+    },
+    {
+     "uses": "actions/setup-python@v5",
+     "with": {
+      "python-version": "3.12"
+     }
+    },
+    {
+     "name": "Pasang ClamAV",
+     "run": "sudo apt-get update && sudo apt-get install -y clamav && (sudo systemctl stop clamav-freshclam || true) && for i in 1 2 3; do sudo freshclam && break || sleep 20; done"
+    },
+    {
+     "name": "Pindai virus",
+     "env": {
+      "VT_API_KEY": "${{ secrets.VT_API_KEY }}"
+     },
+     "run": "python tools/scan.py"
+    },
+    {
+     "name": "Periksa aturan dan bangun katalog",
+     "run": "python tools/build_catalog.py"
+    },
+    {
+     "name": "Terbitkan otomatis kiriman yang bersih",
+     "if": "github.event_name == 'pull_request' && startsWith(github.head_ref, 'submit/')",
+     "env": {
+      "GH_TOKEN": "${{ github.token }}"
+     },
+     "run": "if python tools/gate.py; then gh pr merge ${{ github.event.pull_request.number }} --squash --repo ${{ github.repository }} && gh workflow run deploy.yml --ref main --repo ${{ github.repository }}; else echo Menunggu tinjauan manual; fi"
+    },
+    {
+     "name": "Siapkan situs",
+     "run": "mkdir _site && cp -r index.html config.js assets data apps _site/ && rm -rf _site/apps/_contoh && touch _site/.nojekyll"
+    },
+    {
+     "uses": "actions/upload-pages-artifact@v3",
+     "with": {
+      "path": "_site"
+     }
+    }
+   ]
+  },
+  "deploy": {
+   "if": "github.event_name != 'pull_request'",
+   "needs": "build",
+   "runs-on": "ubuntu-latest",
+   "environment": {
+    "name": "github-pages",
+    "url": "${{ steps.d.outputs.page_url }}"
+   },
+   "steps": [
+    {
+     "id": "d",
+     "uses": "actions/deploy-pages@v4"
+    }
+   ]
+  }
+ }
+}
 
