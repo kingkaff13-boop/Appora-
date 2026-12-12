@@ -1,0 +1,21 @@
+{
+  "name": "Nama Aplikasi",
+  "dev": "Namamu",
+  "kind": "app",
+  "cat": "Puzzle",
+  "desc": "Deskripsi singkat",
+  "version": "1.0.0",
+  "file": "app.apk",
+  "icon": "icon.png",
+  "video": "video.mp4",
+  "shots": [
+    "shots/1.png",
+    "shots/2.png",
+    "shots/3.png",
+    "shots/4.png",
+    "shots/5.png",
+    "shots/6.png",
+    "shots/7.png",
+    "shots/8.png"
+  ]
+}

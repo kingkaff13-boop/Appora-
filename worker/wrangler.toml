@@ -1,0 +1,14 @@
+name = "appora-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "DB"
+id = "GANTI_DENGAN_ID_KV"
+
+[vars]
+GITHUB_REPO = "USERNAME/appora"
+SITE_ORIGIN = "https://USERNAME.github.io"
+GOOGLE_CLIENT_ID = "GANTI.apps.googleusercontent.com"
+ADMIN_UIDS = ""
+# Secret (wrangler secret put): GITHUB_TOKEN, SESSION_SECRET
