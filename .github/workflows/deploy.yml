@@ -33,6 +33,10 @@
      "uses": "actions/checkout@v4"
     },
     {
+     "name": "Periksa berkas proyek",
+     "run": "missing=; for f in index.html config.js data/apps.json assets/logo.png assets/icon.png tools/scan.py tools/build_catalog.py tools/gate.py apps/_contoh/app.json; do test -f \"$f\" || { echo \"BERKAS HILANG: $f\"; missing=1; }; done; ls -la; test -z \"$missing\" || { echo \"Ada berkas yang belum terunggah. Unggah ulang foldernya.\"; exit 1; }"
+    },
+    {
      "uses": "actions/setup-python@v5",
      "with": {
       "python-version": "3.12"
@@ -90,4 +94,3 @@
   }
  }
 }
-
